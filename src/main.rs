@@ -11,6 +11,7 @@ fn main() {
     println!("Welcome to QueueCTL") ;
     // here we are going to establish
     let mut queue = models::Queue::new();
+    let mut handles = Vec::new();
     loop {
         print!(">> ") ;
         io::stdout().flush().unwrap(); // flush so it appears immediately
@@ -23,6 +24,14 @@ fn main() {
         }
 
         // here we are going to add the command to the queue
-        decode_command(command.trim().to_string(), &mut queue) ;
+        match decode_command(command.trim().to_string(), &mut queue) {
+            Some(handle) => {
+                handles = handle ;
+            },
+            None => {}
+        }
     }
+    handles.into_iter().for_each(|handle| {
+        handle.join().unwrap();
+    })
 }
